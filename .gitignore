@@ -3,4 +3,3 @@ streamlit_env/
 chroma_db/
 .venv//
 __pycache__/
-Data/
