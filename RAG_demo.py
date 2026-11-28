@@ -37,12 +37,6 @@ COLLECTION_NAME = "ORBIT_admin_documents"
 LLM_MODEL = "konektika-thinking"
 KONEKTIKA_BASE_URL = "https://konektika.web.id/v1"
 
-# api_key = st.secrets.get(
-#     "KONEKTIKA_API_KEY",
-#     os.getenv("KONEKTIKA_API_KEY")
-# )
-
-# Ambil API Key dari Streamlit Secrets atau Environment Variable
 try:
     api_key = st.secrets["KONEKTIKA_API_KEY"]
 except (KeyError, FileNotFoundError):
