@@ -1183,6 +1183,9 @@ from langchain_huggingface import HuggingFaceEmbeddings
 
 from openai import OpenAI
 
+from landing import show_landing
+from auth import show_login, logout
+
 # =========================================================
 # 1. CONFIGURATION
 # =========================================================
@@ -1986,6 +1989,34 @@ def search_po(po_number, excel_data):
 # 10. LOAD DATA & INDEX
 # =========================================================
 
+# ---------- LANDING PAGE ----------
+def warm_up():
+    """Muat data, index, dan model embedding selagi pengguna membaca landing page.
+    Hasilnya masuk cache, sehingga setelah klik Mulai aplikasi langsung tampil."""
+    try:
+        sig = get_files_signature()
+        load_all_data(sig)
+        sync_index(sig)
+        get_vectorstore()
+    except Exception:
+        pass   # kegagalan akan ditampilkan saat aplikasi utama berjalan
+
+
+def stop_with_warm_up():
+    with st.spinner("⏳ Menyiapkan ORBIT di latar belakang..."):
+        warm_up()
+    st.stop()
+
+
+# Alur: Landing Page -> Login -> App ORBIT
+if not st.session_state.get("started", False):
+    show_landing()
+    stop_with_warm_up()
+
+if not st.session_state.get("authenticated", False):
+    show_login()
+    stop_with_warm_up()
+
 st.title("🛰️ ORBIT AI AGENT")
 st.caption(
     "Operational Records & Business Intelligence Technology - Asisten AI untuk pencarian & analisa"
@@ -2003,6 +2034,17 @@ vectorstore = get_vectorstore()
 # =========================================================
 # 11. SIDEBAR
 # =========================================================
+
+st.sidebar.markdown(f"👤 **{st.session_state.get('username', '')}**")
+
+if st.sidebar.button("🚪 Logout", width="stretch"):
+    logout()
+    st.rerun()
+
+if st.sidebar.button("🏠 Kembali ke Beranda", width="stretch"):
+    logout()
+    st.session_state.started = False
+    st.rerun()
 
 st.sidebar.header("📊 Document Information")
 st.sidebar.metric("Total PDF", len(pdf_files))
