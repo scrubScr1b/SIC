@@ -138,7 +138,7 @@
 #         <div class="orb-step-num">1</div>
 #         <h3>Ajukan pertanyaan</h3>
 #         <p>Tulis seperti bertanya pada rekan kerja, misalnya jumlah project per wilayah
-#         atau isi penawaran tertentu.</p>
+#         atau detail project tertentu.</p>
 #     </div>
 #     <div class="orb-card">
 #         <div class="orb-step-num">2</div>
