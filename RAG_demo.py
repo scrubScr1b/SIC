@@ -1954,6 +1954,58 @@ def summarize_excel_result(dataset_key, result):
         text = f"Ditemukan **{len(result)} baris** hasil analisis."
     return text + f"\n\n_Sumber: {dataset_key}_"
 
+def summarize_excel_result_ai(question, dataset_key, result):
+    """
+    AI membaca hasil analisis Pandas dan membuat interpretasi.
+    Data asli tetap dihitung oleh Pandas.
+    """
+
+    # Maksimal 100 baris dikirim ke AI
+    preview = result.head(100)
+
+    data_text = preview.to_string(index=False)
+
+    truncated = len(result) > len(preview)
+
+    prompt = f"""
+    Anda adalah ORBIT, Senior Data Analyst dan Business Intelligence Assistant.
+
+    Tugas Anda adalah menjelaskan hasil analisis Excel yang telah dihitung
+    oleh Pandas.
+
+    Pertanyaan pengguna:
+    {question}
+
+    Dataset:
+    {dataset_key}
+
+    Jumlah baris hasil analisis:
+    {len(result)}
+
+    Kolom:
+    {list(result.columns)}
+
+    Data hasil analisis:
+    {data_text}
+
+    Aturan:
+    1. Gunakan bahasa Indonesia profesional.
+    2. Berikan ringkasan yang langsung menjawab pertanyaan.
+    3. Jelaskan temuan penting dari data.
+    4. Berikan insight apabila memang didukung data.
+    5. Jangan mengarang angka atau informasi.
+    6. Jangan menghitung ulang atau mengubah hasil Pandas.
+    7. Jika data yang diberikan hanya sebagian, jelaskan keterbatasannya.
+    8. Hindari pengulangan seluruh isi tabel.
+    9. Akhiri dengan kesimpulan singkat.
+    10. Gunakan Markdown agar mudah dibaca.
+
+    Buat jawaban yang informatif, ringkas, dan profesional.
+    """
+
+    return ask_konektika([
+            {"role": "user", "content": prompt}
+        ])
 
 # =========================================================
 # 9. PO SEARCH
@@ -2143,7 +2195,11 @@ if user_query:
                         run_document = True      # fallback ke dokumen
                         result_table = None
                     else:
-                        answer = summarize_excel_result(dataset_used, result_table)
+                        answer = summarize_excel_result_ai(
+                                    user_query,
+                                    dataset_used,
+                                    result_table
+                                )
                         st.markdown(answer)
                         st.markdown("### 📊 Hasil Analisis Excel")
                         show_df(result_table)
